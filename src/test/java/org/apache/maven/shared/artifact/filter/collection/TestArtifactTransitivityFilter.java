@@ -18,7 +18,9 @@
  */
 package org.apache.maven.shared.artifact.filter.collection;
 
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.Set;
 
 import org.apache.maven.artifact.Artifact;
@@ -65,7 +67,7 @@ class TestArtifactTransitivityFilter {
         assertTrue(filter.artifactIsATransitiveDependency(dep));
         assertFalse(filter.artifactIsATransitiveDependency(other));
 
-        Set<Artifact> result = filter.filter(new java.util.LinkedHashSet<>(java.util.Arrays.asList(dep, other)));
+        Set<Artifact> result = filter.filter(new LinkedHashSet<>(Arrays.asList(dep, other)));
         assertEquals(Collections.singleton(dep), result);
     }
 }

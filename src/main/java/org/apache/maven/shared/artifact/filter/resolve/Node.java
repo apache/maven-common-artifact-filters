@@ -18,6 +18,8 @@
  */
 package org.apache.maven.shared.artifact.filter.resolve;
 
+import org.apache.maven.model.Dependency;
+
 /**
  * Represents a node of a dependency graph
  *
@@ -30,5 +32,5 @@ public interface Node {
      *
      * @return {@link org.apache.maven.model.Dependency}
      */
-    org.apache.maven.model.Dependency getDependency();
+    Dependency getDependency();
 }
