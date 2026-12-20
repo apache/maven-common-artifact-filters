@@ -28,12 +28,14 @@ import org.apache.maven.shared.artifact.filter.resolve.AbstractFilter;
 import org.apache.maven.shared.artifact.filter.resolve.AndFilter;
 import org.apache.maven.shared.artifact.filter.resolve.ExclusionsFilter;
 import org.apache.maven.shared.artifact.filter.resolve.FilterTransformer;
+import org.apache.maven.shared.artifact.filter.resolve.Node;
 import org.apache.maven.shared.artifact.filter.resolve.OrFilter;
 import org.apache.maven.shared.artifact.filter.resolve.PatternExclusionsFilter;
 import org.apache.maven.shared.artifact.filter.resolve.PatternInclusionsFilter;
 import org.apache.maven.shared.artifact.filter.resolve.ScopeFilter;
 import org.apache.maven.shared.artifact.filter.resolve.TransformableFilter;
 import org.eclipse.aether.graph.DependencyFilter;
+import org.eclipse.aether.graph.DependencyNode;
 import org.eclipse.aether.util.filter.AndDependencyFilter;
 import org.eclipse.aether.util.filter.ExclusionsDependencyFilter;
 import org.eclipse.aether.util.filter.OrDependencyFilter;
@@ -117,7 +119,11 @@ public class EclipseAetherFilterTransformer implements FilterTransformer<Depende
             requireNonNull(node, "node cannot be null");
             requireNonNull(parents, "parents cannot be null");
 
-            return filter.accept(new EclipseAetherNode(node), null);
+            List<Node> parentNodes = new ArrayList<>(parents.size());
+            for (DependencyNode parent : parents) {
+                parentNodes.add(new EclipseAetherNode(parent));
+            }
+            return filter.accept(new EclipseAetherNode(node), parentNodes);
         };
     }
 
