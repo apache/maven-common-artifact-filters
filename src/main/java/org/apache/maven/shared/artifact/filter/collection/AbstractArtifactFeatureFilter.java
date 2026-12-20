@@ -140,23 +140,19 @@ public abstract class AbstractArtifactFeatureFilter extends AbstractArtifactsFil
     /**
      * <p>Setter for the field <code>excludes</code>.</p>
      *
-     * @param excludeString comma separated list with excludes.
+     * @param excludeString comma-separated excludes, or null or an empty string to clear them.
      */
     public void setExcludes(String excludeString) {
-        if (isNotEmpty(excludeString)) {
-            this.excludes = Arrays.asList(excludeString.split(","));
-        }
+        this.excludes = isNotEmpty(excludeString) ? Arrays.asList(excludeString.split(",")) : null;
     }
 
     /**
      * <p>Setter for the field <code>includes</code>.</p>
      *
-     * @param includeString comma separated list with includes.
+     * @param includeString comma-separated includes, or null or an empty string to clear them.
      */
     public void setIncludes(String includeString) {
-        if (isNotEmpty(includeString)) {
-            this.includes = Arrays.asList(includeString.split(","));
-        }
+        this.includes = isNotEmpty(includeString) ? Arrays.asList(includeString.split(",")) : null;
     }
 
     /**
