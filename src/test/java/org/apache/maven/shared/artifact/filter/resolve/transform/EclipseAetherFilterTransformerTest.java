@@ -51,6 +51,25 @@ class EclipseAetherFilterTransformerTest {
     private final EclipseAetherFilterTransformer transformer = new EclipseAetherFilterTransformer();
 
     @Test
+    void matchPartialClassifierWildcards() {
+        DependencyNode node = newDependencyNode("g:a:jar:tests:1", "compile");
+        for (String classifier : Arrays.asList("test*", "*sts", "te*ts", "*est*", "tests*")) {
+            PatternInclusionsFilter filter =
+                    new PatternInclusionsFilter(Collections.singletonList("g:a:jar:" + classifier + ":1"));
+            assertTrue(filter.transform(transformer).accept(node, Collections.emptyList()), classifier);
+        }
+    }
+
+    @Test
+    void matchClassifierPunctuationLiterally() {
+        PatternInclusionsFilter filter = new PatternInclusionsFilter(Collections.singletonList("g:a:jar:test.*:1"));
+        DependencyFilter dependencyFilter = filter.transform(transformer);
+        assertTrue(
+                dependencyFilter.accept(newDependencyNode("g:a:jar:test.api:1", "compile"), Collections.emptyList()));
+        assertFalse(dependencyFilter.accept(newDependencyNode("g:a:jar:tests:1", "compile"), Collections.emptyList()));
+    }
+
+    @Test
     void checkTransformAndFilter() {
         AndFilter filter = new AndFilter(Arrays.asList(
                 ScopeFilter.including("compile"), new ExclusionsFilter(Collections.singletonList("x:a"))));
