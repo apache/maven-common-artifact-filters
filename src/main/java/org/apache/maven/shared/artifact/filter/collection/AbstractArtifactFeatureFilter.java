@@ -143,7 +143,11 @@ public abstract class AbstractArtifactFeatureFilter extends AbstractArtifactsFil
      * @param excludeString comma-separated excludes, or null or an empty string to clear them
      */
     public void setExcludes(String excludeString) {
-        this.excludes = isNotEmpty(excludeString) ? Arrays.asList(excludeString.split(",")) : null;
+        if (isNotEmpty(excludeString)) {
+            this.excludes = Arrays.asList(excludeString.split(","));
+        } else {
+            this.excludes = null;
+        }
     }
 
     /**
@@ -152,7 +156,11 @@ public abstract class AbstractArtifactFeatureFilter extends AbstractArtifactsFil
      * @param includeString comma-separated includes, or null or an empty string to clear them
      */
     public void setIncludes(String includeString) {
-        this.includes = isNotEmpty(includeString) ? Arrays.asList(includeString.split(",")) : null;
+        if (isNotEmpty(includeString)) {
+            this.includes = Arrays.asList(includeString.split(","));
+        } else {
+            this.includes = null;
+        }
     }
 
     /**
