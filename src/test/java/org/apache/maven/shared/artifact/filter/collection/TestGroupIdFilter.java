@@ -95,6 +95,30 @@ class TestGroupIdFilter extends AbstractArtifactFeatureFilterTest {
     }
 
     @Test
+    void clearIncludesPreservesExcludes() {
+        Set<Artifact> expected = new GroupIdFilter(null, "one").filter(artifacts);
+        GroupIdFilter filter = new GroupIdFilter("one,two", "one");
+        filter.setIncludes("");
+        assertEquals(expected, filter.filter(artifacts));
+
+        filter.setIncludes("two");
+        filter.setIncludes(null);
+        assertEquals(expected, filter.filter(artifacts));
+    }
+
+    @Test
+    void clearExcludesPreservesIncludes() {
+        Set<Artifact> expected = new GroupIdFilter("one,two", null).filter(artifacts);
+        GroupIdFilter filter = new GroupIdFilter("one,two", "one");
+        filter.setExcludes("");
+        assertEquals(expected, filter.filter(artifacts));
+
+        filter.setExcludes("two");
+        filter.setExcludes(null);
+        assertEquals(expected, filter.filter(artifacts));
+    }
+
+    @Test
     void checkMultipleInclude() throws Exception {
         ArtifactsFilter filter = new GroupIdFilter("one,two", null);
 
