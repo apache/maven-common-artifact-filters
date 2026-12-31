@@ -81,10 +81,8 @@ public class FilterArtifacts {
     public Set<Artifact> filter(Set<Artifact> artifacts) throws ArtifactFilterException {
         // apply filters
         for (ArtifactsFilter filter : filters) {
-            try {
+            if (filter != null) {
                 artifacts = filter.filter(artifacts);
-            } catch (NullPointerException e) {
-                // don't do anything, just skip this.
             }
         }
 

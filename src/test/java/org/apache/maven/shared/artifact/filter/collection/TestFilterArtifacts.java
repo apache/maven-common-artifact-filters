@@ -30,11 +30,27 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * @author <a href="mailto:brianf@apache.org">Brian Fox</a>
  */
 class TestFilterArtifacts {
+    @Test
+    void propagateNullPointerExceptionFromFilter() {
+        FilterArtifacts filters = new FilterArtifacts();
+        NullPointerException failure = new NullPointerException("inside filter");
+        filters.addFilter(new AbstractArtifactsFilter() {
+            @Override
+            public Set<Artifact> filter(Set<Artifact> artifacts) {
+                throw failure;
+            }
+        });
+
+        assertSame(failure, assertThrows(NullPointerException.class, () -> filters.filter(new HashSet<>())));
+    }
+
     @Test
     void checkNullFilters() throws Exception {
 
