@@ -44,11 +44,37 @@ import org.eclipse.aether.util.filter.PatternInclusionsDependencyFilter;
 import org.eclipse.aether.util.filter.ScopeDependencyFilter;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class EclipseAetherFilterTransformerTest {
     private final EclipseAetherFilterTransformer transformer = new EclipseAetherFilterTransformer();
+
+    @Test
+    void passParentsToAbstractFilterInOrder() {
+        AbstractFilter filter = new AbstractFilter() {
+            @Override
+            public boolean accept(Node node, List<Node> parents) {
+                assertNotNull(parents);
+                if (parents.isEmpty()) {
+                    return false;
+                }
+                assertEquals(2, parents.size());
+                assertEquals("parent", parents.get(0).getDependency().getArtifactId());
+                assertEquals("root", parents.get(1).getDependency().getArtifactId());
+                return true;
+            }
+        };
+
+        DependencyFilter dependencyFilter = filter.transform(transformer);
+        DependencyNode root = newDependencyNode("g:root:1", "compile");
+        DependencyNode parent = newDependencyNode("g:parent:1", "compile");
+        DependencyNode child = newDependencyNode("g:child:1", "compile");
+        assertTrue(dependencyFilter.accept(child, Arrays.asList(parent, root)));
+        assertFalse(dependencyFilter.accept(root, Collections.emptyList()));
+    }
 
     @Test
     void checkTransformAndFilter() {
