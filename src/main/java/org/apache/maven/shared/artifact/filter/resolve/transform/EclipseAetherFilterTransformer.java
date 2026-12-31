@@ -19,10 +19,12 @@
 package org.apache.maven.shared.artifact.filter.resolve.transform;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import org.apache.maven.shared.artifact.filter.resolve.AbstractFilter;
 import org.apache.maven.shared.artifact.filter.resolve.AndFilter;
@@ -131,7 +133,10 @@ public class EclipseAetherFilterTransformer implements FilterTransformer<Depende
                 DependencyFilter patternFilter =
                         new PatternInclusionsDependencyFilter(matcher.group(1) + matcher.group(3));
 
-                final String classifier = matcher.group(2);
+                Pattern classifier =
+                        Pattern.compile(Arrays.stream(matcher.group(2).split("\\*+", -1))
+                                .map(Pattern::quote)
+                                .collect(Collectors.joining(".*")));
 
                 filters.add(new AndDependencyFilter(patternFilter, (node, parents) -> {
                     requireNonNull(node, "node cannot be null");
@@ -139,11 +144,8 @@ public class EclipseAetherFilterTransformer implements FilterTransformer<Depende
 
                     String nodeClassifier = node.getArtifact().getClassifier();
 
-                    if (nodeClassifier == null) {
-                        return false;
-                    } else {
-                        return "*".equals(classifier) || nodeClassifier.matches(classifier);
-                    }
+                    return nodeClassifier != null
+                            && classifier.matcher(nodeClassifier).matches();
                 }));
             } else {
                 filters.add(new PatternInclusionsDependencyFilter(include));
